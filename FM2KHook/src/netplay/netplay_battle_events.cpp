@@ -1122,10 +1122,17 @@ void Netplay_HandleAdvanceEvent(GekkoGameEvent* update, bool& has_advance,
             // useful fields (frame/rb/desync/ahead) are engine-agnostic.
             const uint32_t frame_time = *(uint32_t*)FM2K::ADDR_FRAME_TIME_MS;
             const uint32_t skip_field = FM2K::kIsFM2K ? *(uint32_t*)0x4246F4 : 0u;
+            // The palettes the fighters actually drew with (slot0/slot1 .iColor,
+            // after the battle-spawn dedupe), next to the CSS pick MATCH_START logged.
+            int col0 = -1, col1 = -1;
+            if constexpr (FM2K::ADDR_CHARSLOT0_COLOR_PICK != 0) {
+                col0 = *(const int32_t*)FM2K::ADDR_CHARSLOT0_COLOR_PICK;
+                col1 = *(const int32_t*)(FM2K::ADDR_CHARSLOT0_COLOR_PICK + FM2K::CHARSLOT_STRIDE);
+            }
             SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
-                "BATTLE STATUS: frame=%u rb=%u desync=%u ahead=%.1f frame_time_ms=%u skip=%u",
+                "BATTLE STATUS: frame=%u rb=%u desync=%u ahead=%.1f frame_time_ms=%u skip=%u colors=%d/%d",
                 g_netplay_frame, g_rollback_count, g_desync_count, fa,
-                frame_time, skip_field);
+                frame_time, skip_field, col0, col1);
         }
 
         static uint32_t last_state_frame = 0;

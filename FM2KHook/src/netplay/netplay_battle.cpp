@@ -532,8 +532,12 @@ bool Netplay_StartBattle() {
             *(const uint32_t*)FM2K::ADDR_RANDOM_SEED,
             *(const uint32_t*)FM2K::ADDR_GAME_MODE);
     }
-    *(uint32_t*)FM2K::ADDR_RANDOM_SEED = Netplay_TestBattleSeed();
-    SpectatorNode_AppendPinRng(Netplay_TestBattleSeed());
+    // The agreed per-match seed (netplay_seed.cpp; the digest barrier made
+    // both peers hold the same one), else the old constant.
+    const uint32_t battle_seed = Netplay_BattleSeed();
+    *(uint32_t*)FM2K::ADDR_RANDOM_SEED = battle_seed;
+    SpectatorNode_AppendPinRng(battle_seed);
+    SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION, "[MATCH-SEED] battle starts from rng=0x%08X", battle_seed);
     SaveState_Init();
     SaveState_DoInitialSync();  // eager pre-AdvEvent reset (was lazy)
     SoundRollback::Init();
@@ -555,7 +559,7 @@ bool Netplay_StartBattle() {
     // SpectatorNode_OnMatchStart, which inlines them into the
     // MATCH_START event's 96-byte payload (byte-compatible with the old
     // ReplayHeader so the wire schema stays stable).
-    const uint32_t initial_seed = Netplay_TestBattleSeed();
+    const uint32_t initial_seed = battle_seed;
     // NOT the wire fingerprint. This is the MATCH_START payload's state
     // hash, part of the .fm2krep schema and compared host-against-spectator
     // by the harness -- a different question from the peer checksum, and it

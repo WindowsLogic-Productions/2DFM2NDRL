@@ -1,0 +1,67 @@
+[run_all] FRAMES=1500 LOSS=0.15 SPEC_RUNS=4 CHECK_DISTANCE=10 FULL=0
+[run_all] FM2K_TEST_BACKGROUND=1 (default) -- set 0 to watch the run
+[run_all] per-run spectator logs: /mnt/d/dev/wanwan/tools/.spec_runs/20261114_182339_135502
+[run_all]   (one dir per stage-run; last 3 gate invocations kept)
+======================================================================
+[run_all] STAGE: unit
+======================================================================
+[run_all] unit: PASS
+======================================================================
+[run_all] STAGE: determinism
+======================================================================
+[run_all] determinism: PASS
+[run_all]   netplay+spec run 1/4: PASS
+[run_all]   netplay+spec run 2/4: PASS
+[run_all]   netplay+spec run 3/4: PASS
+[run_all]   netplay+spec run 4/4: PASS
+[run_all] netplay+spectator: PASS (4/4)
+[run_all]   multi-match E2E run 1/1: PASS
+[run_all] multi-match E2E (rematch+midjoin): PASS
+======================================================================
+[run_all] STAGE: css-gate-selftest
+======================================================================
+[run_all] css-gate-selftest: PASS
+======================================================================
+[run_all] STAGE: deep-join (bounded between-matches spectate join)
+======================================================================
+[run_all]   profile: DEEP_JOIN=1 loss=0.10 delay=100ms jitter=30ms
+[run_all]            --total-frames 3200 --spectators battle1,css2
+[run_all]            live-edge tolerance 250 frames
+[run_all]   NOTE: deep-join outcomes are TIMING-dependent (the join is
+[run_all]         keyed off host-log markers, not the net seed), so one
+[run_all]         failure is RETRIED ONCE before the stage goes red.
+[run_all]   deep-join attempt 1: PASS
+      bounded: skipping 3144 event(s) of prior matches
+      LIVE-EDGE S2 (css2): host_final_frame=992 spec_max_frame=992 gap=0 (tol 250, ceiling 600) trend=156->156 holding -> spectator_reached_live=True [PASS]
+      CATCHUP S2 (css2): boot->first_played_frame=1.6s (source=spec-q, threshold 10.0s) boot->deep-join-APPLIED=11.5s
+[run_all] deep-join: PASS
+======================================================================
+[run_all] STAGE: seamdesync
+======================================================================
+[run_all] seamdesync: PASS
+[run_all] seamdesync-vanpri: SKIPPED (set FULL=1 -- ~2 min)
+======================================================================
+[run_all] STAGE: hubspec
+======================================================================
+[run_all] hubspec: PASS
+[run_all] specgame-vanpri: SKIPPED (set FULL=1 -- ~6 min)
+[run_all] specstage: SKIPPED (set FULL=1 -- ~6 min)
+[run_all] specsettings: SKIPPED (set FULL=1 -- ~9 min)
+[run_all] specrotate: SKIPPED (set SPECSWEEP=1 -- 45-70 min, its own tier)
+======================================================================
+[run_all] STAGE: ddraw-redirect
+======================================================================
+[run_all] ddraw-redirect: PASS
+[run_all] multigame: SKIPPED (set FULL=1 to run the library sweep)
+======================================================================
+[run_all] SUMMARY   pass=9  fail=0   logs: /mnt/d/dev/wanwan/logs/run_all_tests
+   PASS  unit
+   PASS  determinism
+   PASS  netplay+spectator
+   PASS  multi-match-e2e
+   PASS  css-gate-selftest
+   PASS  deep-join
+   PASS  seamdesync
+   PASS  hubspec
+   PASS  ddraw-redirect
+[run_all] ALL GREEN — safe to cut.

@@ -1,0 +1,65 @@
+[harness] game=pkmncc (pkmncc.exe) engine=FM2K path=/mnt/c/games/2dfm/pkmncc/pkmncc.exe
+[harness] cleared 3 stale game-dir debug log(s) under /mnt/c/games/2dfm/pkmncc/logs
+[harness] launching P1 (host) + P2 (join); spectators: S1:css@7002
+[P1] launching: C:/games/FM2K_RollbackLauncher.exe --host C:/games/2dfm/pkmncc/pkmncc.exe --port 7000
+[P1]   FM2K_PARITY_AUTOPLAY=1
+[P1]   FM2K_PARITY_AUTOPLAY_BATTLE=1
+[P1]   FM2K_AUTO_TITLE_SKIP=1
+[P1]   FM2K_TEST_AUTO_CSS=0,0,0,0,0
+[P1]   FM2K_HOST_TRACE=1
+[P1]   FM2K_SPECTATOR_DEBUG=1
+[P1]   FM2K_CSS_TRACE=
+[P1]   FM2K_CINPUT=1
+[P1]   FM2K_TEST_ROUNDS=2
+[P1]   FM2K_AUTO_TERMINATE_TOTAL=800
+[P1]   FM2K_AUTOPLAY_CSS_DWELL=8
+[P1]   FM2K_DIALOG_AUTO=1
+[P1]   FM2K_CSS_WIN=1
+[P1]   FM2K_LOCAL_PORT=7000
+[P1]   FM2K_REMOTE_ADDR=127.0.0.1:7001
+[P1]   FM2K_PARITY_RECORD_PATH=C:/dev/wanwan/tools/.spec_selftest/p1_parity.pty
+[P1]   FM2K_TEST_BACKGROUND=1
+[P2] launching: C:/games/FM2K_RollbackLauncher.exe --connect 127.0.0.1:7000 C:/games/2dfm/pkmncc_palmod/pkmncc.exe --port 7001
+[P2]   FM2K_PARITY_AUTOPLAY=1
+[P2]   FM2K_PARITY_AUTOPLAY_BATTLE=1
+[P2]   FM2K_AUTO_TITLE_SKIP=1
+[P2]   FM2K_TEST_AUTO_CSS=0,0,0,0,0
+[P2]   FM2K_HOST_TRACE=1
+[P2]   FM2K_SPECTATOR_DEBUG=1
+[P2]   FM2K_CSS_TRACE=
+[P2]   FM2K_CINPUT=1
+[P2]   FM2K_TEST_ROUNDS=2
+[P2]   FM2K_AUTO_TERMINATE_TOTAL=800
+[P2]   FM2K_AUTOPLAY_CSS_DWELL=8
+[P2]   FM2K_DIALOG_AUTO=1
+[P2]   FM2K_LOCAL_PORT=7001
+[P2]   FM2K_REMOTE_ADDR=127.0.0.1:7000
+[P2]   FM2K_TEST_BACKGROUND=1
+[P1] TIMEOUT after 240.0s; killing
+[P2] TIMEOUT after 240.0s; killing
+[harness] S1 (css) dialing in -- host reached css #1 (host battles so far: 0; liveness baseline: first observable host match = 0)
+[S1] launching: C:/games/FM2K_RollbackLauncher.exe --host C:/games/2dfm/pkmncc/pkmncc.exe --spectate 127.0.0.1:7000 --port 7002 --player-index 2
+[S1]   FM2K_PARITY_RECORD_PATH=C:/dev/wanwan/tools/.spec_selftest/spec0_parity.pty
+[S1]   FM2K_LOG_TAG=S1
+[S1]   FM2K_CINPUT=1
+[S1]   FM2K_CSS_WIN=1
+[S1]   FM2K_TEST_ROUNDS=2
+[S1]   FM2K_TEST_BACKGROUND=1
+[S1] exited rc=0
+[harness] rcs: P1=124 P2=124 S1=0
+[harness] MACHINE: 0 stall(s) >1.5s across >=3 of 3 processes, total 0.0s (0.0% of 275.7s run), worst 0.00s
+[harness] LIVE-EDGE S1 (css): host_final_frame=None spec_max_frame=0 gap=None (tol 250, ceiling 600) -> spectator_reached_live=False [FAIL]
+    matches host=0 spec=0 (needed >= 1, from first observable host match 0) followed_all=False; SPEC-UDP admitted_max=0 flatlined=False; stall_frame=0
+[harness] CATCHUP S1 (css): boot->first_played_frame=1.7s (source=spec-q, threshold 10.0s)
+[harness] CSS-WIN FALL: host parity capture missing/unreadable (p1_parity.pty) -- NOT COMPUTED, nothing to compare against
+[harness] CSS-WIN CSSPOOL: no [CSS-WIN] lines on the host -- NOT COMPUTED (FM2K_CSS_WIN did not reach the game, or the parity recorder never opened)
+[harness] CSS-WIN CSSANIM: no [CSS-ANIM] lines on any plane -- the per-slot fall census was NOT ARMED in this run (FM2K_CSS_ANIM unset). NOT COMPUTED, honestly skipped -- this is not a pass. The shipping gate stages that judge character select arm it
+[harness] CSSPIN/CSSPARK-TRIP: 0 pin census line(s) over 0 arm(s), 0 orphaned previews (orphans>0 unloaded=0), 0 parked-VM tripwires -> PASS
+[harness] CINPUT: no host [CINPUT] -- detector inactive (need FM2K_CINPUT=1 + a battle)
+[harness] CHECKSUM: no host [CHECKSUM] -- full-state fencepost inactive (need FM2K_CINPUT=1 + a battle)
+[harness] PVP: the HOST emitted no [CHECKSUM] at all -- PLAYER-vs-PLAYER FULL-STATE GATE INACTIVE (FAIL). A fatal term that cannot run must not pass. Cause: FM2K_CINPUT missing from the host's environment, the host never reached a battle, or the harness read the wrong out-dir
+[harness] TEAM-PIN FAIL: no [CFG] lines on any plane -- the settings stamp is NOT PRESENT in this build (or FM2K_CFG_TRACE=0), so the VS-1v1 pin was NOT CHECKED this run. A fatal term that could not run is a FAIL, not a pass (review A4a). Set FM2K_CFG_TRACE=1 or use a build that stamps [CFG].
+[harness] GATE S1 (css): checked 0 (TRACE 0 rng + FP 0 hp/scripts); 0 TRACE-rng + 0 FP-state not-in-host (FP raw 0, max-run 0, tail 0) -> INCONCLUSIVE
+[harness] host parity: 0 snapshots; spec parity: 0
+[harness] FAIL: spectator covered only 0 frames (< required 1400) -- stream stalled or join failed
+[harness] (correctness verdict from the gates above: DESYNC DETECTED -- the FAIL above is structural, not a desync.)

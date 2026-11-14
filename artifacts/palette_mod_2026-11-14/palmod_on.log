@@ -1,0 +1,97 @@
+[harness] game=pkmncc (pkmncc.exe) engine=FM2K path=/mnt/c/games/2dfm/pkmncc/pkmncc.exe
+[harness] cleared 3 stale game-dir debug log(s) under /mnt/c/games/2dfm/pkmncc/logs
+[harness] launching P1 (host) + P2 (join); spectators: S1:css@7002
+[P1] launching: C:/games/FM2K_RollbackLauncher.exe --host C:/games/2dfm/pkmncc/pkmncc.exe --port 7000
+[P1]   FM2K_PARITY_AUTOPLAY=1
+[P1]   FM2K_PARITY_AUTOPLAY_BATTLE=1
+[P1]   FM2K_AUTO_TITLE_SKIP=1
+[P1]   FM2K_TEST_AUTO_CSS=0,0,0,0,0
+[P1]   FM2K_HOST_TRACE=1
+[P1]   FM2K_SPECTATOR_DEBUG=1
+[P1]   FM2K_CSS_TRACE=
+[P1]   FM2K_CINPUT=1
+[P1]   FM2K_AUTO_TERMINATE_TOTAL=2500
+[P1]   FM2K_AUTOPLAY_CSS_DWELL=8
+[P1]   FM2K_DIALOG_AUTO=1
+[P1]   FM2K_CSS_WIN=1
+[P1]   FM2K_LOCAL_PORT=7000
+[P1]   FM2K_REMOTE_ADDR=127.0.0.1:7001
+[P1]   FM2K_PARITY_RECORD_PATH=C:/dev/wanwan/tools/.spec_selftest/p1_parity.pty
+[P1]   FM2K_TEST_BACKGROUND=1
+[P2] launching: C:/games/FM2K_RollbackLauncher.exe --connect 127.0.0.1:7000 C:/games/2dfm/pkmncc_palmod/pkmncc.exe --port 7001
+[P2]   FM2K_PARITY_AUTOPLAY=1
+[P2]   FM2K_PARITY_AUTOPLAY_BATTLE=1
+[P2]   FM2K_AUTO_TITLE_SKIP=1
+[P2]   FM2K_TEST_AUTO_CSS=0,0,0,0,0
+[P2]   FM2K_HOST_TRACE=1
+[P2]   FM2K_SPECTATOR_DEBUG=1
+[P2]   FM2K_CSS_TRACE=
+[P2]   FM2K_CINPUT=1
+[P2]   FM2K_AUTO_TERMINATE_TOTAL=2500
+[P2]   FM2K_AUTOPLAY_CSS_DWELL=8
+[P2]   FM2K_DIALOG_AUTO=1
+[P2]   FM2K_LOCAL_PORT=7001
+[P2]   FM2K_REMOTE_ADDR=127.0.0.1:7000
+[P2]   FM2K_TEST_BACKGROUND=1
+[harness] S1 (css) dialing in -- host reached css #1 (host battles so far: 0; liveness baseline: first observable host match = 0)
+[S1] launching: C:/games/FM2K_RollbackLauncher.exe --host C:/games/2dfm/pkmncc/pkmncc.exe --spectate 127.0.0.1:7000 --port 7002 --player-index 2
+[S1]   FM2K_PARITY_RECORD_PATH=C:/dev/wanwan/tools/.spec_selftest/spec0_parity.pty
+[S1]   FM2K_LOG_TAG=S1
+[S1]   FM2K_CINPUT=1
+[S1]   FM2K_CSS_WIN=1
+[S1]   FM2K_TEST_BACKGROUND=1
+[P1] done_when satisfied; killing
+[P2] exited rc=0
+[S1] done_when satisfied; killing
+[harness] rcs: P1=0 P2=0 S1=0
+[harness] MACHINE: 0 stall(s) >1.5s across >=3 of 3 processes, total 0.0s (0.0% of 48.6s run), worst 0.00s
+[harness] LIVE-EDGE S1 (css): host_final_frame=2498 spec_max_frame=2498 gap=0 (tol 250, ceiling 600) trend=302->302 holding -> spectator_reached_live=True [PASS]
+    matches host=1 spec=1 (needed >= 1, from first observable host match 0) followed_all=True; SPEC-UDP admitted_max=0 flatlined=False; stall_frame=None
+[harness] CATCHUP S1 (css): boot->first_played_frame=2.3s (source=spec-q, threshold 10.0s)
+[harness] CSS-DET host==guest bit-exact (140 transitions)
+[harness] CSS-SPEC S1 sess0: sel-path matches host-sess0 (LCS 104/104, lock 1/8) OK
+[harness] CSS-SPEC S1: scored 1/1 viewer session(s) against host sessions [0..0] of 1 (0 truncated, 0 degenerate)
+[harness] CSS-WIN: host has 1 character-select window(s) in a MULTI-MATCH recipe (--total-frames) -- NOT COMPUTED. The run was truncated before a between-match character-select window existed (host desync / crash / kill in match 1); the term could not run and must not read as a pass
+[harness] CSS-WIN: host has 1 character-select window(s)
+[harness] CSS-WIN FALL S1 win0 (10-945) p1: host rests at {580.0} px, spectator max 770.0 px on 81 over-ceiling frame(s) -- ALL are (script,item,pos_y) triples the HOST also renders in its OWN character-select windows, i.e. the same animation dwelled on longer -> OK (content-exempt)
+[harness] CSS-WIN FALL S1 win0 (10-945) p2: host rests at {580.0} px, spectator max 770.0 px on 72 over-ceiling frame(s) -- ALL are (script,item,pos_y) triples the HOST also renders in its OWN character-select windows, i.e. the same animation dwelled on longer -> OK (content-exempt)
+[harness] CSS-WIN FALL S1: 1 paired window(s) (1 spectator / 1 host), 2 judged, 0 with a falling object -> PASS
+[harness] CSS-WIN CSSPOOL S1 win1 vs host-win1: nobj= 11/31, map= 14/31 mismatched samples (host 31 / spec 32 samples) [measurement]
+[harness] CSS-WIN CSSANIM: no [CSS-ANIM] lines on any plane -- the per-slot fall census was NOT ARMED in this run (FM2K_CSS_ANIM unset). NOT COMPUTED, honestly skipped -- this is not a pass. The shipping gate stages that judge character select arm it
+[harness] CSSPIN/CSSPARK-TRIP: 0 pin census line(s) over 0 arm(s), 0 orphaned previews (orphans>0 unloaded=0), 0 parked-VM tripwires -> PASS
+[harness] CINPUT P1-vs-P2 match0: 2499 frames IDENTICAL (players lockstep)
+[harness] CINPUT S1 seg0: vs host-match0 off-1: 2498 frames input-frame IDENTICAL
+[harness] CHECKSUM S1 seg0: vs host-match0 off-1 2498 frames FULL-STATE IDENTICAL
+[harness] POOL S1 seg0: vs host-match0 off-1 nobj= 2498 frames IDENTICAL
+[harness] POOL S1 seg0: vs host-match0 off-1 top= 2498 frames IDENTICAL
+[harness] POOL S1 seg0: vs host-match0 off-1 bind= 2498 frames IDENTICAL
+[harness] CHECKSUM S1: scored 1/1 viewer segment(s) against 1 host match(es)
+[harness] PVP match0: nobj= 2499 frames IDENTICAL
+[harness] PVP match0: top= 2499 frames IDENTICAL
+[harness] PVP match0: bind= 2499 frames IDENTICAL
+[harness] PVP match0: crc= 2499 frames IDENTICAL
+[harness] CSS-RDV P1: 1 phase(s) park=1 park_ticks=31 freerun_sim_ticks=0
+[harness] CSS-RDV P2: 1 phase(s) park=1 park_ticks=0 freerun_sim_ticks=0
+[harness] CSS-RDV: pre-rendezvous sim ticks 0 on BOTH peers across 1/1 phases -- character-select entered lockstep on the same scene frame
+[harness] RELATCH P1: re-derive instrument present -- enabled=1
+[harness] RELATCH P2: re-derive instrument present -- enabled=1
+[harness] TEAM-PIN: g_game_mode_flag == 1 (VS 1v1) on every stamped battle -- P1:1, P2:1, S1:1
+[harness] GATE S1 (css): checked 182 (TRACE 99 rng + FP 83 hp/scripts); 0 TRACE-rng + 0 FP-state not-in-host (FP raw 0, max-run 0, tail 0) -> PASS
+[harness] host parity: 3436 snapshots; spec parity: 3435
+[harness] spectator joined ~battle frame -684 (-6.8s after battle start)
+[harness] (info) diffing HOST parity vs SPECTATOR parity (unreliable under packet loss -- host captures speculative states)
+/mnt/c/dev/wanwan/tools/.spec_selftest/p1_parity.pty: version=3 flags=0x1 frame_count=3436 init_seed=0x12345678
+  parsed 3436 snapshots (893392 bytes)
+/mnt/c/dev/wanwan/tools/.spec_selftest/spec0_parity.pty: version=3 flags=0x1 frame_count=0 init_seed=0x088307b7
+  parsed 3435 snapshots (893160 bytes)
+
+battle segments: A=1 B=1 -- diffing 1 match(es)
+  [match 1/1] position-aligned (frame field unreliable -- replay catch-up): A=2500 B=2488 battle snaps, paired=2488; reconverge_window=32
+  [match 1/1] 6 diverging frame(s) in 3 run(s): 3 transient (<= 32f, reconverges -> rollback speculative residue), 0 PERSISTENT.
+    longest transient run: frames 322..325 (4 frames), then matches again -- mispredicted frame later corrected. NOT a desync.
+  [match 1/1] PASS: no persistent divergence; all diffs are transient rollback artifacts.
+
+CLEAN: 1 match segment(s) diffed, worst rc=0.
+[harness] match-1 replay file: 2026-11-14_142714_p0_harness.fm2krep
+[harness] host battle sessions created: 1
+[harness] FAIL: match 2 never started on the host (battle-entry transition deadlock?)

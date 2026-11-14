@@ -513,6 +513,7 @@ void Netplay_SignalBattleEntry() {
     // gate below turns the remaining loss into a wait instead of a desync.
     // No-op on the guest.
     g_hc_late_entry_reached = true;   // FM2K_HOSTCONFIG_LATE lever gate only
+    Netplay_MintBattleSeed();          // host: this battle's RNG seed rides the push below
     Netplay_BroadcastHostConfig();
 
     // Compute our proposed swap frame on the active CSS session. Remote may

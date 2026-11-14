@@ -182,11 +182,13 @@ uint32_t Netplay_MatchSettingsDigest() {
             uint32_t round_count;
             uint32_t round_time_sec;
             uint32_t game_speed_pct;
+            uint32_t battle_seed;   // 0 when the per-match seed is off
         } s = {
             *(uint32_t*)FM2K::ADDR_SELECTED_STAGE,
             *(uint32_t*)0x430124,
             *(uint32_t*)0x430114,
             *(uint32_t*)0x430104,
+            Netplay_AnnouncedBattleSeed(),
         };
         // FNV-1a over 16 bytes -- cheap, and this runs at most a few times per
         // frame during a barrier wait (never inside the sim loop).
@@ -278,6 +280,7 @@ CtrlPacket BuildHostConfigPacket() {
     // that reach battle without a handshake), and 0 forever on a non-host --
     // BuildHostConfigPacket's callers are all host-gated anyway.
     pkt.data.host_config.session_id = SpectatorNode_GetSessionId();
+    pkt.data.host_config.battle_seed = Netplay_AnnouncedBattleSeed();
     return pkt;
 }
 
@@ -352,7 +355,8 @@ void Netplay_BroadcastHostConfig() {
         /*round_time_sec*/  hc.round_time_sec,
         /*game_speed_pct*/  hc.game_speed_pct,
         /*socd_mode*/       hc.socd_mode,
-        /*session_id*/      hc.session_id);
+        /*session_id*/      hc.session_id,
+        /*battle_seed*/     hc.battle_seed);
 
     // Also push to subscribed spectators on the same multiplex channel.
     if (SpecHostConfigDropLever()) {
@@ -380,7 +384,7 @@ void Netplay_ResendHostConfigToPeer() {
     const auto& hc = pkt.data.host_config;
     ControlChannel_SendHostConfig(hc.selected_stage, hc.round_count,
                                   hc.round_time_sec, hc.game_speed_pct,
-                                  hc.socd_mode, hc.session_id);
+                                  hc.socd_mode, hc.session_id, hc.battle_seed);
 }
 
 static void CheckFullyConnected() {
@@ -745,6 +749,7 @@ void OnControlMessage(const CtrlPacket* packet, const sockaddr_in& from) {
             // tail RawReceive zero-fills, so hc.session_id reads 0 there and
             // this is skipped -- old host + new guest behaves exactly as today.
             SpectatorNode_AdoptSessionId(hc.session_id);
+            Netplay_AdoptBattleSeed(hc.battle_seed);   // 0 = unset: keep ours
 
             // Stage selection -- direct memcpy to FM2K's selected-stage
             // global (FM2K::ADDR_SELECTED_STAGE; IDA-verified in WW as

@@ -257,6 +257,11 @@ struct CtrlPacket {
             uint8_t  socd_mode;         // 0..5 per Hook_GetSOCDMode. 0xFF = unset
             uint8_t  reserved[3];
             uint64_t session_id;        // replay-session grouping id. 0 = unset
+            // The RNG seed the coming battle starts from (Netplay_BattleSeed),
+            // minted by the host at battle entry. 0 = unset (keep ours). In
+            // the settings digest, so the entry barrier holds until both
+            // peers start from the same seed.
+            uint32_t battle_seed;
         } host_config;
 
         // DELAY_PROPOSAL -- this peer's input-delay candidate. See the

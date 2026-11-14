@@ -91,6 +91,15 @@ void Netplay_ProcessMenu();
 // on FM95, where the settings globals are unmapped and the gate is disabled.
 uint32_t Netplay_MatchSettingsDigest();
 
+// Per-match battle RNG seed (netplay_seed.cpp). BattleSeed: the seed the coming
+// battle starts from (the agreed one, else the constant). Announced: the one
+// HOST_CONFIG carries and the digest covers (0 = none). Mint: host, at battle
+// entry. Adopt: guest/spectator, from HOST_CONFIG.
+uint32_t Netplay_BattleSeed();
+uint32_t Netplay_AnnouncedBattleSeed();
+void     Netplay_MintBattleSeed();
+void     Netplay_AdoptBattleSeed(uint32_t seed);
+
 // Number of HOST_CONFIG packets this node has applied. Logged per round so
 // "did the guest ever receive the host's settings" is a single grep.
 uint32_t Netplay_HostConfigRxCount();

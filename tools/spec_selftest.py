@@ -3543,6 +3543,8 @@ def main():
     for k in ("FM2K_LOCAL_DELAY", "FM2K_PRED_WINDOW", "FM2K_PREDICTION_WINDOW", "FM2K_RUNAHEAD", "FM2K_AUTOPLAY_CSS_DWELL", "FM2K_SPECTATOR_DEBUG", "FM2K_HOST_TRACE", "FM2K_FA_TRACE", "FM2K_TEST_BATTLE_SEED",
               # host-clock sync + rift frame pacing A/B
               "FM2K_HOST_CLOCK",
+              # per-match battle seed / battle-spawn colour rule / HELLO roster tag A/B (2026-11-14)
+              "FM2K_MATCH_SEED", "FM2K_SPAWN_COLOR_SAME_CHAR_ONLY", "FM2K_ROSTER_TAG",
               # ReliableChannel spectator A/B transport (reliable-ordered+FEC over UDP)
               "FM2K_RC_FEC", "FM2K_RC_FEC_K",
               # task #55: dead-TCP simulation (spectator dials a dead port);

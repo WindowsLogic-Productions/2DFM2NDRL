@@ -26,6 +26,11 @@
 // cannot be established (team modes, where slots 0..3 / 4..7 are not
 // described by the 1v1 character grid) the engine's stricter rule stands.
 //
+// The battle-spawn script op has the same colour-only loop (0x41206D); it is
+// patched to the same rule (alt_colors.cpp PatchSpawnDedupe), or the CSS pick
+// was bumped again when the battle loaded ("fixed in menus but not in-game",
+// 2026-11-14). FM2K_SPAWN_COLOR_SAME_CHAR_ONLY=0 leaves it stock.
+//
 // Online works with no protocol change: the CSS path hands the engine
 // Netplay_GetCSSInput UNMASKED (hooks_getinput.cpp), and Input_CaptureLocal
 // never strips meta-bits either, so the FN bits are already on the wire and

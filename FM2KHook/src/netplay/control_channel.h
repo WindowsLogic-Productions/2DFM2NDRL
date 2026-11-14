@@ -204,7 +204,8 @@ void ControlChannel_SendHostConfig(uint32_t selected_stage,
                                    uint32_t round_time_sec,
                                    uint32_t game_speed_pct,
                                    uint8_t  socd_mode,
-                                   uint64_t session_id);
+                                   uint64_t session_id,
+                                   uint32_t battle_seed);
 
 // Send clean disconnect
 void ControlChannel_SendDisconnect();
