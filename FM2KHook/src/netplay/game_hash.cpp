@@ -1,9 +1,12 @@
 #include "game_hash.h"
 #include "content_tag.h"
+#include "gameplay_tag.h"
+#include "globals.h"
 
 #include <SDL3/SDL_log.h>
 #include <algorithm>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <filesystem>
 #include <string>
@@ -141,6 +144,9 @@ uint32_t Compute() {
     // cannot name the exe gets 0, which disables the gate by construction
     // rather than guessing.
     //
+    // DONE 2026-11-14 (RosterTag below, sent as hello.roster_tag): between two
+    // builds that carry it, HELLO compares the roster-wide gameplay tag and
+    // this name|size tag only judges older peers. Original note:
     // FOLLOW-UP (owner decision, not changed here): content_tag is name|size
     // over EVERY .player/.kgt in the folder, so the replay false positive it
     // caused (an extra skin file, a palette re-save that moved an RLE size)
@@ -368,6 +374,48 @@ uint32_t Compute() {
         }
     }
     return s_cached_hash;
+}
+
+uint32_t RosterTag() {
+    static uint32_t s_tag = 0;
+    static bool s_done = false;
+    if (s_done) return s_tag;
+    s_done = true;
+    if constexpr (!FM2K::kIsFM2K) {
+        return 0;   // the gameplay tag's region policy is FM2K-only
+    } else {
+        const char* off = std::getenv("FM2K_ROSTER_TAG");
+        if (off && off[0] == '0') {
+            SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
+                "GameHash: roster tag off (FM2K_ROSTER_TAG=0), HELLO uses the name|size tag");
+            return 0;
+        }
+        fm2k::gameplay_tag::Participants parts;
+        parts.whole_roster = true;
+        const DWORD t0 = GetTickCount();
+        s_tag = fm2k::gameplay_tag::ComputeLocal(parts);
+        // Test lever: FM2K_TEST_ROSTER_TAG_XOR=<hex> perturbs the tag, i.e. a
+        // peer whose gameplay data differs (the negative control).
+        if (const char* x = std::getenv("FM2K_TEST_ROSTER_TAG_XOR"); x && x[0] && s_tag)
+            s_tag ^= (uint32_t)std::strtoul(x, nullptr, 16);
+        SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
+            "GameHash: roster tag 0x%08X (%lu ms) -- exe + .kgt + the gameplay regions of every "
+            "roster .player/.stage; palettes, sprites, sounds and extra files do not count%s",
+            s_tag, (unsigned long)(GetTickCount() - t0),
+            s_tag == 0 ? " (0 = exe/.kgt not resolvable, HELLO uses the name|size tag)" : "");
+        return s_tag;
+    }
+}
+
+bool PeerDataMatches(uint32_t peer_hash, uint32_t peer_roster_tag) {
+    // A peer that sends a roster tag gets judged by it alone: the name|size
+    // tag flips on a palette re-save (RLE sizes move) or an extra skin file,
+    // and cosmetic mods must never block a match (bug bumbler, 2026-11-14).
+    const uint32_t local_roster = RosterTag();
+    if (local_roster != 0 && peer_roster_tag != 0) return local_roster == peer_roster_tag;
+    // An older peer (no roster tag): the name|size tag as before, 0 = unknown.
+    const uint32_t local_hash = Compute();
+    return local_hash == 0 || peer_hash == 0 || local_hash == peer_hash;
 }
 
 const char* DescribeLocal() { return s_describe; }

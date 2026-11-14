@@ -107,6 +107,11 @@ struct CtrlPacket {
             uint8_t version;    // Protocol version
             uint8_t player_id;  // Requested player ID
             uint32_t game_hash; // Game version hash (for compatibility check)
+            // Palette-blind roster tag (fm2k::game_hash::RosterTag): the
+            // gameplay tag over the exe, the .kgt and the gameplay regions of
+            // every roster .player/.stage. 0 = an older build or unknown; the
+            // HELLO gate then falls back to game_hash (name|size).
+            uint32_t roster_tag;
         } hello;
 
         // BATTLE_START / BATTLE_ENTERING / BATTLE_END frame sync data.

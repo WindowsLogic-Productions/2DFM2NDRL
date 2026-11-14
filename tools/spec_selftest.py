@@ -3359,6 +3359,10 @@ def main():
     ap.add_argument("--keep", action="store_true")
     ap.add_argument("--game", default="wanwan", choices=sorted(GAMES.keys()),
                     help="which FM2K game to test (registry in GAMES)")
+    ap.add_argument("--p2-game-exe", default="",
+                    help="P2 (the joiner) runs this exe instead, from its own folder "
+                         "(a game copy with cosmetic or gameplay edits: the HELLO "
+                         "data gate). P2's debug log is read from that folder.")
     ap.add_argument("--game-exe", default="",
                     help="override the registry path for --game. Exists so a "
                          "caller's 'which install' variable can be LOAD-BEARING "
@@ -3433,6 +3437,16 @@ def main():
           f"{'FM95' if IS_FM95_RUN else 'FM2K'} path={game_exe}")
     game_arg = to_win(game_exe)
     game_dir = game_exe.parent
+    p2_game_exe = Path(args.p2_game_exe) if args.p2_game_exe else game_exe
+    if not p2_game_exe.exists():
+        print(f"[harness] FATAL: --p2-game-exe not found: {p2_game_exe}")
+        return 2
+    p2_game_dir = p2_game_exe.parent
+
+    def game_log(lf):
+        """A peer's live debug log: P2's lives in its own game folder."""
+        d = p2_game_dir if lf.startswith("FM2K_P2_") else game_dir
+        return d / "logs" / lf
     kill_strays()
     time.sleep(1.0)
     wait_ports_free([P1_PORT, P2_PORT] + [SPEC_PORT + k for k in range(len(spec_phases))])
@@ -3455,7 +3469,7 @@ def main():
     stale_bases = {}
     for _lf in (["FM2K_P1_Debug.log", "FM2K_P2_Debug.log"]
                 + [f"FM2K_S{k + 1}_Debug.log" for k in range(len(spec_phases))]):
-        _p = log_dir / _lf
+        _p = game_log(_lf)
         try:
             _p.unlink()
             stale_bases[_p] = 0
@@ -4070,7 +4084,7 @@ def main():
         _refused_state["checked"] = now
         for lf in ("FM2K_P1_Debug.log", "FM2K_P2_Debug.log"):
             try:
-                with open(game_dir / "logs" / lf, "rb") as fh:
+                with open(game_log(lf), "rb") as fh:
                     if b"[NOVSMODE] REFUSING SESSION" in fh.read():
                         _refused_state["seen"] = True
                         return True
@@ -4084,7 +4098,7 @@ def main():
         return find_latest_fm2krep(game_dir, start_ts, suffix="_p0_harness") is not None
 
     p1_args = [str(LAUNCHER), "--host", game_arg, "--port", str(P1_PORT)]
-    p2_args = [str(LAUNCHER), "--connect", f"127.0.0.1:{P1_PORT}", game_arg,
+    p2_args = [str(LAUNCHER), "--connect", f"127.0.0.1:{P1_PORT}", to_win(p2_game_exe),
                "--port", str(P2_PORT)]
 
     print("[harness] launching P1 (host) + P2 (join); spectators: "
@@ -4195,7 +4209,7 @@ def main():
     # assertion can bail (a coverage FAIL used to skip preservation and
     # the replay phase of the NEXT run overwrote the evidence).
     for lf in ["FM2K_P1_Debug.log", "FM2K_P2_Debug.log"] + [s["log"] for s in specs]:
-        src = game_dir / "logs" / lf
+        src = game_log(lf)
         if src.exists():
             try:
                 shutil.copy2(src, OUT_DIR / f"live_{lf}")

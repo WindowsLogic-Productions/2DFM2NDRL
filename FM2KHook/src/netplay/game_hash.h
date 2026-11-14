@@ -21,6 +21,19 @@ namespace fm2k::game_hash {
 
 uint32_t Compute();
 
+// Palette-blind roster tag sent next to Compute() in HELLO: the gameplay tag
+// (gameplay_tag_core.h) with whole_roster set, i.e. the exe, the .kgt and the
+// gameplay regions (scripts, commands, character settings) of every roster
+// .player and .stage. Palettes, sprites, sounds and files outside the roster
+// are not in it, so a cosmetic mod never blocks a match. Computed once
+// (seeks past pixels/sounds), cached. 0 = unknown (FM95, unresolvable exe or
+// .kgt, or FM2K_ROSTER_TAG=0).
+uint32_t RosterTag();
+
+// The HELLO verdict: both roster tags known -> they decide; otherwise the
+// legacy name|size tags (an older peer). True = the peers' game data match.
+bool PeerDataMatches(uint32_t peer_hash, uint32_t peer_roster_tag);
+
 // Friendly debug string ("3 .player + 1 .kgt + game.exe -- 0xabcd1234").
 // Cached alongside the hash. Empty when Compute() has never been called.
 const char* DescribeLocal();

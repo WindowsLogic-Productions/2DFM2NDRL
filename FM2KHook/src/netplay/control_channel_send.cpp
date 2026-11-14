@@ -2,6 +2,7 @@
 // Split from control_channel.cpp; each fills a CtrlPacket and hands it to
 // ControlChannel_Send. Shares state via control_channel_internal.h.
 // ENGINE-AGNOSTIC.
+#include "game_hash.h"
 #include "control_channel.h"
 #include "control_channel_internal.h"
 #include "host_clock.h"
@@ -18,10 +19,11 @@ void ControlChannel_SendHello(uint8_t player_id, uint32_t game_hash) {
     pkt.data.hello.version = NETPLAY_PROTOCOL_VERSION;
     pkt.data.hello.player_id = player_id;
     pkt.data.hello.game_hash = game_hash;
+    pkt.data.hello.roster_tag = fm2k::game_hash::RosterTag();
     ControlChannel_Send(pkt);
 
-    SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION, "ControlChannel: Sent HELLO (player=%d, hash=0x%08X)",
-                player_id, game_hash);
+    SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION, "ControlChannel: Sent HELLO (player=%d, hash=0x%08X roster=0x%08X)",
+                player_id, game_hash, pkt.data.hello.roster_tag);
 }
 
 void ControlChannel_SendHelloAck(uint8_t player_id) {

@@ -431,23 +431,29 @@ void OnControlMessage(const CtrlPacket* packet, const sockaddr_in& from) {
         case CtrlMsg::HELLO: {
             const uint32_t local_hash = fm2k::game_hash::Compute();
             const uint32_t peer_hash  = packet->data.hello.game_hash;
+            const uint32_t peer_roster = packet->data.hello.roster_tag;
             SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
-                "Netplay: Received HELLO from player %d (peer_hash=0x%08X local_hash=0x%08X)",
+                "Netplay: Received HELLO from player %d (peer_hash=0x%08X local_hash=0x%08X "
+                "peer_roster=0x%08X local_roster=0x%08X)",
                 packet->data.hello.player_id,
-                peer_hash, local_hash);
+                peer_hash, local_hash, peer_roster, fm2k::game_hash::RosterTag());
             // Game-data hash check (#57). 0 on either side means the
             // peer is older / we couldn't enumerate -- fall through to
             // the existing handshake flow so we don't break legacy
             // clients during rollout. Both sides nonzero + different
             // = abort: write a DISCONNECT outcome so the launcher's
             // PollMatchOutcome surfaces a toast and closes the game.
-            if (local_hash != 0 && peer_hash != 0 && local_hash != peer_hash) {
+            // Both roster tags known: they decide (palette-blind); an older
+            // peer: the name|size tags (fm2k::game_hash::PeerDataMatches).
+            if (!fm2k::game_hash::PeerDataMatches(peer_hash, peer_roster)) {
                 SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
-                    "Netplay: GAME DATA MISMATCH -- peer=0x%08X us=0x%08X (%s). "
+                    "Netplay: GAME DATA MISMATCH -- peer=0x%08X us=0x%08X roster peer=0x%08X "
+                    "us=0x%08X (%s). "
                     "Aborting handshake; have both peers send each other their "
                     "FM2K_*_Debug.log file and diff the 'GameHash: manifest' "
                     "section to find which file differs.",
-                    peer_hash, local_hash, fm2k::game_hash::DescribeLocal());
+                    peer_hash, local_hash, peer_roster, fm2k::game_hash::RosterTag(),
+                    fm2k::game_hash::DescribeLocal());
                 // Re-dump the local manifest right next to the error so users
                 // who scroll up from the bottom of the log see exactly what
                 // we hashed without hunting for the original "GameHash:
