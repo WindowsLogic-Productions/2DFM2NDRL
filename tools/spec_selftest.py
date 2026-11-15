@@ -2123,7 +2123,11 @@ def _css_pin_gate(out_dir, specs):
         n_trip += len(trip)
         n_armed += armed
         is_player = tag in ("P1", "P2")
-        if pin and is_player:
+        if pin and is_player and os.environ.get("FM2K_TEST_CSS_CHAR"):
+            print(f"[harness] CSSPIN {tag}: {pin} [CSSPIN] line(s) on a player plane -- "
+                  f"expected, --css-mirror armed FM2K_TEST_CSS_CHAR="
+                  f"{os.environ.get('FM2K_TEST_CSS_CHAR')} on both players")
+        elif pin and is_player:
             _fail(f"[harness] CSSPIN {tag}: {pin} [CSSPIN] line(s) on a PLAYER "
                   f"plane -- the CssAutoConfirm pin ARMED on a production "
                   f"player process. It arms only from the spectator / "
@@ -3359,6 +3363,12 @@ def main():
     ap.add_argument("--keep", action="store_true")
     ap.add_argument("--game", default="wanwan", choices=sorted(GAMES.keys()),
                     help="which FM2K game to test (registry in GAMES)")
+    ap.add_argument("--css-mirror", default="",
+                    help="CHAR[,COLOR]: both players confirm this character "
+                         "grid index (and colour) via the test-only "
+                         "FM2K_TEST_CSS_CHAR pin -- a mirror match. The "
+                         "player-plane [CSSPIN] containment term is then "
+                         "expected and reported, not fatal.")
     ap.add_argument("--p2-game-exe", default="",
                     help="P2 (the joiner) runs this exe instead, from its own folder "
                          "(a game copy with cosmetic or gameplay edits: the HELLO "
@@ -3437,6 +3447,8 @@ def main():
           f"{'FM95' if IS_FM95_RUN else 'FM2K'} path={game_exe}")
     game_arg = to_win(game_exe)
     game_dir = game_exe.parent
+    if args.css_mirror:
+        os.environ["FM2K_TEST_CSS_CHAR"] = args.css_mirror
     p2_game_exe = Path(args.p2_game_exe) if args.p2_game_exe else game_exe
     if not p2_game_exe.exists():
         print(f"[harness] FATAL: --p2-game-exe not found: {p2_game_exe}")
@@ -3545,6 +3557,8 @@ def main():
               "FM2K_HOST_CLOCK",
               # per-match battle seed / battle-spawn colour rule / HELLO roster tag A/B (2026-11-14)
               "FM2K_MATCH_SEED", "FM2K_SPAWN_COLOR_SAME_CHAR_ONLY", "FM2K_ROSTER_TAG",
+              # --css-mirror only (set from the flag, never inherited by default runs)
+              "FM2K_TEST_CSS_CHAR",
               # ReliableChannel spectator A/B transport (reliable-ordered+FEC over UDP)
               "FM2K_RC_FEC", "FM2K_RC_FEC_K",
               # task #55: dead-TCP simulation (spectator dials a dead port);
